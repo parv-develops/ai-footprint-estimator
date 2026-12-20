@@ -3,135 +3,156 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Footprint Estimator | Energy, carbon and water of your company's AI use</title>
-<meta name="description" content="What does a company's use of ChatGPT, Claude or Gemini cost in energy, carbon and water? A calculator with honest ranges.">
+<title>AI Footprint Estimator | What does your company's AI use cost the planet?</title>
+<meta name="description" content="Answer three questions and see the carbon, energy and water of your company's AI use.">
 <meta property="og:title" content="AI Footprint Estimator">
-<meta property="og:description" content="What does your company's use of ChatGPT, Claude or Gemini cost in energy, carbon and water? An honest range, in your browser.">
+<meta property="og:description" content="What does your company's AI use cost the planet? Answer three questions and see.">
 <meta property="og:image" content="https://ai-footprint-estimator.netlify.app/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 <style>
-  .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px 20px; }
-  @media (max-width: 560px) { .form > div { grid-column: auto !important; } }
-  .form label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
-  .form input, .form select { width: 100%; font: inherit; font-size: 16px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
-  .mix { display: grid; grid-template-columns: 1fr 70px; gap: 8px 14px; align-items: center; font-size: 15px; }
-  .mix input[type=range] { width: 100%; accent-color: var(--accent); }
-  .mix output { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
-
-  .topbar { position: sticky; top: 0; z-index: 30; background: #13233a; color: #dbe6f5; }
-  .topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
-  .logo { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; font-size: 16px; }
+  :root { --accent: #2b5fa8; --accent-soft: #e6eef9; --navy: #12213a; }
+  body { background: #f4f6fa; }
+  .topbar { background: var(--navy); }
+  .topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .logo { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; }
   .logo svg { width: 26px; height: 26px; }
-  .topbar nav { display: flex; gap: 22px; align-items: center; font-size: 14px; }
-  .topbar nav a { color: #b3c4dc; text-decoration: none; }
-  .topbar nav a:hover { color: #fff; }
-  .topbar nav .by { color: #fff; border: 1px solid #32507a; padding: 6px 12px; border-radius: 999px; }
-  .hero { background: radial-gradient(1100px 480px at 85% -10%, #2b4f86 0%, transparent 60%), #13233a; color: #dbe6f5; padding: 64px 0 120px; }
-  .hero .eyebrow { color: #8fd0ff; }
-  .hero h1 { color: #fff; font-size: clamp(34px, 4.4vw, 52px); margin: 0 0 16px; max-width: 820px; }
-  .hero p.lede { color: #b3c4dc; font-size: 18px; max-width: 720px; }
-  .facts3 { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: 24px; font-size: 15px; }
-  .facts3 b { color: #fff; font-family: var(--serif); font-size: 22px; margin-right: 6px; }
-  .lift { margin-top: -88px; position: relative; z-index: 2; }
-  .lift section { padding-top: 0; background: transparent; }
-  .lift h2 { display: none; }
-  :root { --accent: #2b5fa8; --accent-soft: #e6eef9; }
-  .credit { background: #13233a; color: #b3c4dc; padding: 40px 0; font-size: 14px; }
-  .credit .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
-  .credit a, .credit b { color: #fff; }
-  @media (max-width: 900px) { .topbar nav a:not(.by) { display: none; } }
+  .topbar a.by { color: #fff; border: 1px solid #32507a; padding: 6px 14px; border-radius: 999px; font-size: 14px; text-decoration: none; }
+  .hero { background: radial-gradient(900px 420px at 80% 0%, #2b4f86, transparent 65%), var(--navy); color: #c9d6ea; text-align: center; padding: 64px 0 150px; }
+  .hero h1 { color: #fff; font-size: clamp(34px, 5vw, 56px); margin: 0 auto 14px; max-width: 800px; }
+  .hero p { font-size: 19px; margin: 0; }
+  .app { max-width: 980px; margin: -110px auto 0; padding: 0 20px; position: relative; }
+  .card { background: #fff; border-radius: 20px; box-shadow: 0 24px 60px rgba(18, 33, 58, .18); padding: 32px; }
+  .q { margin-bottom: 26px; }
+  .q > label, .q > .ql { display: block; font-weight: 700; font-size: 17px; color: var(--ink); margin-bottom: 10px; }
+  .q .num { display: flex; align-items: center; gap: 14px; }
+  .q input[type=number] { width: 140px; font: inherit; font-size: 22px; font-weight: 600; padding: 8px 12px; border: 2px solid #dfe5ef; border-radius: 12px; }
+  .q input[type=range] { flex: 1; accent-color: var(--accent); }
+  .q output { font-weight: 700; min-width: 90px; color: var(--accent); }
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pill { font: inherit; font-size: 15px; font-weight: 600; padding: 12px 16px; border-radius: 12px; border: 2px solid #dfe5ef; background: #fff; cursor: pointer; text-align: left; }
+  .pill small { display: block; font-weight: 400; color: var(--ink-3); font-size: 12.5px; }
+  .pill.on { border-color: var(--accent); background: var(--accent-soft); }
+  #out { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 14px; margin-top: 8px; }
+  .hero-num { background: var(--navy); color: #c9d6ea; border-radius: 16px; padding: 20px 22px; }
+  .hero-num .label { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
+  .hero-num .v { font-family: var(--serif); color: #fff; font-size: 44px; line-height: 1.1; margin-top: 6px; }
+  .hero-num .v small { font-family: Inter, sans-serif; font-size: 15px; color: #c9d6ea; }
+  .hero-num .range { font-size: 13px; margin-top: 6px; }
+  .eq { background: var(--accent-soft); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .eq .ico { font-size: 28px; }
+  .eq b { display: block; font-family: var(--serif); font-size: 26px; color: var(--ink); line-height: 1.1; }
+  .eq span { font-size: 14px; color: var(--ink-2); }
+  #outNote { font-size: 12.5px; color: var(--ink-3); margin: 12px 0 0; }
+  details.adv { margin-top: 22px; border-top: 1px solid #e6eaf1; padding-top: 16px; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  .advgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 16px; }
+  .advgrid label { font-weight: 600; font-size: 14px; display: block; margin-bottom: 6px; }
+  .advgrid select, .advgrid input[type=number] { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+  .mix { display: grid; gap: 2px 12px; font-size: 14px; }
+  .mix input { width: 100%; accent-color: var(--accent); }
+  .block { max-width: 980px; margin: 56px auto 0; padding: 0 20px; }
+  .block h2 { font-size: 28px; margin-bottom: 6px; }
+  .block .sub { color: var(--ink-2); margin: 0 0 18px; }
+  .three-c { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .box { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid #e6eaf1; }
+  .box .ico { font-size: 26px; }
+  .box b { display: block; margin: 8px 0 4px; color: var(--ink); }
+  .box p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+  .foot { margin-top: 72px; background: var(--navy); color: #c9d6ea; padding: 36px 0; font-size: 14px; }
+  .foot .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  .foot a, .foot b { color: #fff; }
+  .method { font-size: 13.5px; color: var(--ink-2); }
+  .method ul { padding-left: 18px; }
+  @media (max-width: 860px) { #out { grid-template-columns: 1fr 1fr; } .hero-num { grid-column: 1 / -1; } .three-c, .advgrid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <header class="topbar"><div class="wrap">
   <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 4 9.5v13L16 29l12-6.5v-13z" fill="none" stroke="#8fd0ff" stroke-width="2.5"/><path d="M11 17.5c2.5-6 7-6.5 10-7-1 4-2.5 9.5-9 10" fill="#8fd0ff"/></svg>AI Footprint Estimator</a>
-  <nav><a href="#example">Worked example</a><a href="#inventory">GHG inventory</a><a href="https://github.com/parv-develops/ai-footprint-estimator">GitHub</a><a class="by" href="https://parvsharmaportfolio.netlify.app">by Parv Sharma</a></nav>
+  <a class="by" href="https://parvsharmaportfolio.netlify.app">by Parv Sharma</a>
 </div></header>
-<section class="hero"><div class="wrap">
-  <div class="eyebrow">For sustainability and IT teams</div>
-  <h1>What does your company's AI use cost in energy, carbon and water?</h1>
-  <p class="lede">Boards now ask what the AI rollout adds to the footprint. Enter how your teams use ChatGPT, Claude or Gemini and get an honest range, not a made-up single number, plus where it belongs in your GHG inventory.</p>
-  <div class="facts3"><span><b>23%</b>of Ireland's metered electricity went to data centres in 2025</span><span><b>6</b>current models</span><span><b>4</b>grid locations</span></div>
-</div></section>
-<div class="lift">
-<section class="no-print"><div class="wrap">
-  <h2>Estimate your organisation's footprint</h2>
-  <div class="panel">
-    <div class="form">
-      <div><label for="users">People using AI tools</label><input id="users" type="number" min="1" value="300"></div>
-      <div><label for="rpd">Responses per person a day</label><input id="rpd" type="number" min="0" value="20"></div>
-      <div><label for="tok">Average response length (tokens)</label>
-        <select id="tok"><option value="150">Short answer (~150)</option><option value="400" selected>Typical chat (~400)</option><option value="1000">Long document (~1,000)</option><option value="1500">Coding agent step (~1,500)</option><option value="4000">Very long (~4,000)</option></select></div>
-      <div><label for="days">Working days per year</label><input id="days" type="number" min="1" max="366" value="220"></div>
-      <div style="grid-column: span 2">
-        <label for="zone">Where the data centre runs</label><select id="zone"></select></div>
-    </div>
-    <h3 style="margin-top:26px;font-size:18px">Model mix</h3>
-    <p class="small muted">Share of responses by model. Shares are rescaled to 100%.</p>
-    <div class="mix" id="mix"></div>
-  </div>
-  <div class="kpis" id="out"></div>
-  <p class="small muted" id="outNote"></p>
 
-  <div class="panel">
-    <h3>Same usage, different model</h3>
-    <p class="muted small">Annual tCO2e if every response went to one model, with your inputs and location. The dot is the midpoint and the whisker spans the low to high estimate.</p>
-    <div id="models"></div>
-  </div>
-  <div class="panel">
-    <h3>Same usage, different grid</h3>
-    <p class="muted small">Moving to a cleaner grid cuts carbon but can raise water use, because hydro and cooling water are counted.</p>
-    <div class="table-wrap"><table id="zones"><thead><tr><th>Location</th><th class="num">tCO2e per year</th><th class="num">Water, m³ per year</th></tr></thead><tbody></tbody></table></div>
-  </div>
+<section class="hero" style="margin:0"><div class="wrap">
+  <h1>What does your company's AI use cost the planet?</h1>
+  <p>Answer three questions. See the impact.</p>
 </div></section>
-</div>
-<div id="example">
-<section><div class="wrap">
-  <h2>Worked example: Northwall Digital</h2>
-  <p class="muted">The same fictional Dublin software company as my <a href="https://supplier-alignment-tracker.netlify.app">Supplier Alignment Tracker</a>. The usage numbers are my assumptions, chosen to be plausible, not measurements.</p>
-  <div class="table-wrap panel"><table>
-    <thead><tr><th>Use</th><th>Assumptions</th><th class="num">MWh per year</th><th class="num">tCO2e per year</th><th class="num">Water, m³</th></tr></thead>
-    <tbody>
-      <tr><td>Everyday assistant</td><td class="small">300 staff, 20 responses a day, ~400 tokens, mostly GPT-5.4 and Claude Sonnet 5.5</td><td class="num">0.9 to 1.6</td><td class="num">0.4 to 0.7</td><td class="num">3 to 6</td></tr>
-      <tr><td>Coding agents</td><td class="small">80 engineers, 150 agent steps a day, ~1,500 tokens each</td><td class="num">5.0 to 8.2</td><td class="num">2.1 to 3.3</td><td class="num">17 to 31</td></tr>
-    </tbody></table></div>
-  <div class="three">
-    <p><b>It's small next to the supply chain.</b> About 2.4 to 3.9 tCO2e a year, roughly 0.1% to 0.2% of the 1,887 tCO2e of spend-based Scope 3 the tracker estimated for the same company. Worth disclosing, not worth leading with.</p>
-    <p><b>Agents are the growth story.</b> 80 engineers using coding agents produce about five times the footprint of 300 people chatting. Token volume is the number to track each quarter, not seat count.</p>
-    <p><b>Methods disagree, so show the range.</b> Google reports 0.24 Wh for a median Gemini text prompt (<a href="https://arxiv.org/abs/2508.15734">Elsworth et al., 2025</a>). EcoLogits gives 1.7 to 3.2 Wh for a 500-token Gemini 3.5 Flash answer. They measure different things, which is why a disclosure should state the method and a range.</p>
+
+<div class="app"><div class="card">
+  <div class="q">
+    <label for="users">How many people use AI tools?</label>
+    <div class="num"><input id="users" type="number" min="1" value="300"></div>
   </div>
-</div></section>
+  <div class="q">
+    <label for="rpd">How many answers does each person get a day?</label>
+    <div class="num"><input id="rpd" type="range" min="1" max="200" value="20"><output id="rpdo"></output></div>
+  </div>
+  <div class="q">
+    <div class="ql">What do they mostly use it for?</div>
+    <div class="pills" id="pills">
+      <button class="pill" data-t="150">Quick questions<small>short answers</small></button>
+      <button class="pill on" data-t="400">Everyday chat<small>emails, summaries</small></button>
+      <button class="pill" data-t="1000">Long documents<small>reports, analysis</small></button>
+      <button class="pill" data-t="1500">Coding agents<small>automated steps</small></button>
+    </div>
+    <select id="tok" hidden><option value="150">150</option><option value="400" selected>400</option><option value="1000">1000</option><option value="1500">1500</option></select>
+  </div>
+  <div id="out"></div>
+  <p id="outNote"></p>
+  <details class="adv">
+    <summary>Change the models, location and working days</summary>
+    <div class="advgrid">
+      <div>
+        <label for="zone">Where the data centre runs</label><select id="zone"></select>
+        <label for="days" style="margin-top:14px">Working days a year</label><input id="days" type="number" min="1" max="366" value="220">
+        <div class="table-wrap" style="margin-top:14px"><table id="zones"><thead><tr><th>Location</th><th class="num">tCO2e</th><th class="num">Water m³</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div><label>Which models, by share of use</label><div class="mix" id="mix"></div></div>
+    </div>
+  </details>
+</div></div>
+
+<div class="block">
+  <h2>The model you pick matters</h2>
+  <p class="sub">Your usage, if it all went to one model. Tonnes of CO2e a year, with the likely range.</p>
+  <div class="box" style="padding:24px"><div id="models"></div></div>
 </div>
-<div id="inventory">
-<section><div class="wrap narrow">
-  <h2>Where it goes in a GHG inventory</h2>
-  <ul>
-    <li><b>AI bought as a service</b> (ChatGPT Enterprise, Copilot, API calls) is a purchased service, so it belongs in Scope 3 Category 1. Use provider-specific data when the provider publishes it, and this estimate when they don't.</li>
-    <li><b>Models you host on your own cloud account</b> sit inside your cloud spend, also Category 1, where cloud provider carbon reports apply.</li>
-    <li><b>Models on your own servers</b> use electricity you buy, so they fall under Scope 2.</li>
-  </ul>
-  <h2 style="margin-top:36px">Limits</h2>
-  <ul>
-    <li>Model sizes for closed models are estimates, which is where most of the range comes from.</li>
-    <li>Input tokens and prompt caching are not modelled yet by EcoLogits, so long-context use is likely under-counted.</li>
-    <li>Training emissions are not included. EcoLogits covers inference and the embodied share of the hardware.</li>
-  </ul>
-  <h3 style="margin-top:28px">Sources</h3>
-  <ul class="small">
-    <li><a href="https://ecologits.ai">EcoLogits</a>, GenAI Impact, version 0.12.0, model and electricity mix data as shipped.</li>
-    <li><a href="https://www.cso.ie/en/releasesandpublications/ep/p-dcmec/datacentresmeteredelectricityconsumption2025/keyfindings/">CSO, Data Centres Metered Electricity Consumption 2025</a>.</li>
-    <li><a href="https://arxiv.org/abs/2508.15734">Elsworth et al., Measuring the environmental impact of delivering AI at Google Scale</a>, August 2025.</li>
-  </ul>
-</div></section>
+
+<div class="block">
+  <h2>Where it goes in your carbon report</h2>
+  <div class="three-c">
+    <div class="box"><div class="ico">🧾</div><b>Bought as a service</b><p>ChatGPT Enterprise, Copilot or API calls count as purchased services: Scope 3, Category 1.</p></div>
+    <div class="box"><div class="ico">☁️</div><b>Run in your own cloud</b><p>Also Scope 3, Category 1. Use your cloud provider's carbon report where you can.</p></div>
+    <div class="box"><div class="ico">🔌</div><b>On your own servers</b><p>It's electricity you buy, so it goes in Scope 2.</p></div>
+  </div>
 </div>
-<footer class="credit"><div class="wrap">
-  <span>Built by <b>Parv Sharma</b>, sustainability analyst in Dublin. <a href="https://parvsharmaportfolio.netlify.app">Portfolio</a> · <a href="https://github.com/parv-develops/ai-footprint-estimator">Code</a> · <a href="https://www.linkedin.com/in/parv-sharma23">LinkedIn</a></span>
-  <span>Estimates from <a href="https://ecologits.ai">EcoLogits</a> 0.12 (GenAI Impact).</span>
+
+<div class="block method">
+  <details>
+    <summary>How the numbers are worked out</summary>
+    <ul>
+      <li>Estimates come from <a href="https://ecologits.ai">EcoLogits</a> 0.12 by GenAI Impact, covering inference, data centre overhead and the embodied share of the hardware. Training is not included.</li>
+      <li>Closed model sizes are not published, so every result is a range. Google reports 0.24 Wh for a median Gemini prompt (Elsworth et al., 2025); EcoLogits estimates more for longer answers. Different methods, so state yours.</li>
+      <li>Data centres used 23% of Ireland's metered electricity in 2025 (CSO).</li>
+    </ul>
+  </details>
+</div>
+
+<footer class="foot"><div class="wrap">
+  <span>Made by <b>Parv Sharma</b> · <a href="https://parvsharmaportfolio.netlify.app">Portfolio</a> · <a href="https://www.linkedin.com/in/parv-sharma23">LinkedIn</a> · <a href="https://github.com/parv-develops/ai-footprint-estimator">Code</a></span>
+  <span>Also try the <a href="https://supplier-alignment-tracker.netlify.app">Supplier Alignment Tracker</a></span>
 </div></footer>
 <div class="tip" id="tip"></div>
 <script src="app.js"></script>
+<script>
+  const rpd = document.getElementById("rpd"), rpdo = document.getElementById("rpdo"), tok = document.getElementById("tok");
+  const sync = () => { rpdo.textContent = rpd.value + " a day"; }; rpd.addEventListener("input", sync); sync();
+  document.querySelectorAll(".pill").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".pill").forEach(p => p.classList.toggle("on", p === b));
+    tok.value = b.dataset.t; tok.dispatchEvent(new Event("input"));
+  }));
+</script>
 </body>
 </html>

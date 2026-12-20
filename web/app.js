@@ -37,14 +37,15 @@
     const inp = inputs(), zone = $("#zone").value, mix = mixNow();
     document.querySelectorAll("#mix output").forEach(o => { o.value = o.previousElementSibling.value + "%"; });
     const r = annual(mix, zone, inp);
-    $("#out").innerHTML = [
-      [rng(r.t, 2), "tCO2e per year"],
-      [rng(r.mwh, 2), "MWh of electricity per year"],
-      [rng(r.m3, 1), "m³ of water per year"],
-      [rng(r.t.map(v => inp.users ? v * 1000 / inp.users : 0), 2), "kg CO2e per user per year"],
-    ].map(([v, l]) => `<div class="kpi"><div class="v" style="font-size:30px">${v}</div><div class="l">${l}</div></div>`).join("");
-    $("#outNote").textContent = `${fmt(r.n, 0)} responses a year. Includes data centre overhead (PUE) and the embodied share of the hardware.`;
-
+    const mid = v => (v[0] + v[1]) / 2, tMid = mid(r.t), kwhMid = mid(r.mwh) * 1000, lMid = mid(r.m3) * 1000;
+    const km = tMid * 1000 / 0.17038, homes = kwhMid / 4200;
+    const big = n => n >= 100 ? fmt(n, 0) : n >= 10 ? fmt(n, 0) : fmt(n, 1);
+    $("#out").innerHTML = `
+      <div class="hero-num"><div class="label">Your AI use each year</div><div class="v">${fmt(tMid, tMid < 10 ? 2 : 1)} <small>tonnes CO2e</small></div><div class="range">Likely range ${rng(r.t, 2)} t</div></div>
+      <div class="eq"><div class="ico">🚗</div><div><b>${big(km)} km</b><span>driven in a petrol car</span></div></div>
+      <div class="eq"><div class="ico">🏠</div><div><b>${homes >= 1 ? big(homes) + " homes" : big(homes * 365) + " days"}</b><span>${homes >= 1 ? "powered for a year" : "of an Irish home's electricity"}</span></div></div>
+      <div class="eq"><div class="ico">💧</div><div><b>${big(lMid / Math.max(inp.users, 1))} litres</b><span>of water per person</span></div></div>`;
+    $("#outNote").textContent = `Based on ${fmt(r.n, 0)} AI responses a year. Car: SEAI 0.17038 kg CO2e per km. Home: CRU typical Irish home, 4,200 kWh a year.`;
     // per-model dot and whisker
     const ms = Object.keys(G.models).map(m => ({ m, name: G.models[m], v: annual({ [m]: 1 }, zone, inp).t }));
     const raw = Math.max(...ms.map(x => x.v[1])) || 1;
