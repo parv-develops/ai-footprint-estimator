@@ -2,7 +2,7 @@
 
 What does a company's use of ChatGPT, Claude or Gemini cost in energy, carbon and water? This tool gives an honest range instead of a single made-up number, and says where the answer belongs in a GHG inventory.
 
-**Live calculator:** https://parv-develops.github.io/portfolio/projects/ai-footprint-estimator/
+**Live calculator:** https://parvsharmaportfolio.netlify.app/projects/ai-footprint-estimator/
 
 ## Why it exists
 
