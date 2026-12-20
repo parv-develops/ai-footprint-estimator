@@ -1,0 +1,12 @@
+[project]
+name = "ai-footprint-estimator"
+version = "1.0.0"
+description = "Estimate the energy, carbon and water footprint of a company's generative AI use"
+requires-python = ">=3.10"
+dependencies = ["ecologits>=0.12"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
